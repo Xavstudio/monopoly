@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>Monopoly Asia 9x9</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Game papan berbasis browser (9x9)</p>
+        <h1>Monopoly Asia</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="new-game-btn" class="btn btn-ghost" type="button">Game Baru</button>
+        <button id="rules-btn" class="btn btn-ghost" type="button">Aturan</button>
+      </div>
+    </header>
+
+    <section class="game-layout">
+      <aside class="panel players-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Status</p>
+            <h2>Pemain</h2>
+          </div>
+          <span id="turn-badge" class="turn-badge">Menunggu</span>
+        </div>
+        <div id="players-list" class="players-list"></div>
+      </aside>
+
+      <section class="board-wrap">
+        <div id="board" class="board" aria-label="Papan Monopoly Asia 9x9"></div>
+        <div class="board-center">
+          <div class="center-brand">
+            <span class="brand-mark">M</span>
+            <div>
+              <p class="eyebrow">Monopoly Asia</p>
+              <h2 id="center-title">Siapkan permainan</h2>
+            </div>
+          </div>
+          <div id="dice-display" class="dice-display" aria-live="polite">
+            <span class="die">?</span>
+            <span class="die">?</span>
+          </div>
+          <p id="turn-message" class="turn-message">Pilih jumlah pemain (2-6) dan jenis masing-masing.</p>
+          <div id="game-actions" class="game-actions">
+            <button id="roll-btn" class="btn btn-primary" type="button" disabled>Lempar Dadu</button>
+            <button id="buy-btn" class="btn btn-accent" type="button" disabled>Beli Properti</button>
+            <button id="build-btn" class="btn btn-secondary" type="button" disabled>Bangun Rumah/Hotel</button>
+            <button id="end-turn-btn" class="btn btn-ghost" type="button" disabled>Akhiri Giliran</button>
+          </div>
+          <div id="property-action" class="property-action" hidden>
+            <label for="property-select">Kelola Aset (Jual 40% / Tebus 80%)</label>
+            <div class="inline-controls">
+              <select id="property-select"></select>
+              <button id="mortgage-btn" class="btn btn-secondary" type="button">Jual ke Bank</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel log-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Aktivitas</p>
+            <h2>Log Permainan</h2>
+          </div>
+          <button id="clear-log-btn" class="icon-btn" type="button" aria-label="Bersihkan log">×</button>
+        </div>
+        <div id="game-log" class="game-log" aria-live="polite"></div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Container Notifikasi Transaksi (Toast 750ms animasi, 5 detik tahan) -->
+  <div id="tx-toast-container" class="tx-toast-container" aria-live="assertive"></div>
+
+  <!-- Modal Pengaturan Awal -->
+  <div id="setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <section class="modal setup-modal">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Pengaturan awal</p>
+          <h2 id="setup-title">Siapkan Pemain (2 - 6)</h2>
+        </div>
+        <button id="close-setup-btn" class="icon-btn" type="button" aria-label="Tutup">×</button>
+      </div>
+      <form id="setup-form">
+        <label for="player-count">Jumlah pemain</label>
+        <select id="player-count" name="player-count">
+          <option value="2">2 pemain</option>
+          <option value="3">3 pemain</option>
+          <option value="4" selected>4 pemain</option>
+          <option value="5">5 pemain</option>
+          <option value="6">6 pemain</option>
+        </select>
+
+        <div id="player-configs" class="player-configs"></div>
+
+        <div class="modal-footer">
+          <p>Tip: Campur pemain manusia (1 gadget) dan bot AI sesuai level.</p>
+          <button class="btn btn-primary" type="submit">Mulai Permainan</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Modal Aturan -->
+  <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <section class="modal rules-modal">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Ringkas</p>
+          <h2 id="rules-title">Aturan Permainan</h2>
+        </div>
+        <button id="close-rules-btn" class="icon-btn" type="button" aria-label="Tutup">×</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Uang Awal & Gaji:</strong> Modal awal <strong>2.500 IDR</strong>, bisa minus/hutang. Lewati START dapat <strong>500 IDR</strong>.</li>
+        <li><strong>Papan 9x9:</strong> Terdiri dari 32 petak negara, transportasi, industri, Disaster, Fortune, dan Sell (Penjara). Tekan petak tanah untuk melihat detail harga.</li>
+        <li><strong>Harga Tanah:</strong> Iran (100 IDR), setiap tanah negara berikutnya naik 20% dari tanah sebelumnya.</li>
+        <li><strong>Bangunan:</strong> Wajib punya 1 kompleks warna. Biaya bangun 1 rumah = 75% harga tanah (maks 4 rumah). Upgrade ke Hotel = 150% harga tanah.</li>
+        <li><strong>Sewa Tanah:</strong> Tanah kosong 25%, 1 rumah 50%, 2 rumah 100%, 3 rumah 150%, 4 rumah 200%, Hotel 400%.</li>
+        <li><strong>Transportasi (250 IDR):</strong> Punya 1 = 50 IDR, 2 = 100 IDR, 3 = 175 IDR, 4 = 250 IDR.</li>
+        <li><strong>Industri (250 IDR):</strong> Tanpa bangunan = 25 IDR, punya rumah = 50 IDR × jumlah rumah, punya hotel = 250 IDR × jumlah hotel.</li>
+        <li><strong>Jual/Tebus Bank:</strong> Jual ke bank mendapat 40% harga tanah, melunasi/tebus membayar 80% harga tanah.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Modal Kartu Fortune / Disaster (Wajib tekan Next) -->
+  <div id="card-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <section class="modal card-modal">
+      <div id="card-badge" class="card-badge">FORTUNE</div>
+      <h2 id="card-title">Kartu Spesial</h2>
+      <p id="card-desc" class="card-desc"></p>
+      <button id="card-next-btn" class="btn btn-primary btn-block" type="button">Next</button>
+    </section>
+  </div>
+
+  <!-- Modal Detail Info Tanah / Properti -->
+  <div id="tile-info-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <section class="modal tile-info-modal">
+      <div id="tile-info-bar" class="tile-info-bar"></div>
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow" id="tile-info-category">Properti</p>
+          <h2 id="tile-info-name">Nama Tanah</h2>
+        </div>
+        <button id="close-tile-info-btn" class="icon-btn" type="button" aria-label="Tutup">×</button>
+      </div>
+      <div id="tile-info-body" class="tile-info-body"></div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
